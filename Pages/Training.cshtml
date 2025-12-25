@@ -1,0 +1,115 @@
+﻿@page
+@model SafetyTrainingSystem.Pages.TrainingModel
+@{
+    // Get username from query string
+    var username = Request.Query["username"].ToString();
+    if (string.IsNullOrWhiteSpace(username)) username = "Anonymous";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Working at Heights Training</title>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <link rel="stylesheet" href="/css/training.css" />
+    <style>
+        #hud {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            color: white;
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            border-radius: 8px;
+            z-index: 999;
+            font-family: Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="hud">
+        User: <span id="usernameDisplay">@username</span> | Score: <span id="score">0</span>
+        <div id="hint">Hover over the small points to see hazards!</div>
+        <button id="finishBtn">Finish Training</button>
+        <button id="leaderboardBtn">Leaderboard</button>
+    </div>
+
+    <a-scene vr-mode-ui="enabled: true" renderer="log: false" antialias="true">
+        <a-sky src="/images/view-full-warehouse-with-forklift (1).jpg" rotation="0 -90 0"></a-sky>
+
+        <!-- Hazard Points -->
+        <a-entity id="haz1" position="3 3.5 -2" data-hazard="⚠️ Improper Ladder">
+            <a-sphere radius="0.05" color="red" class="hazardPoint"></a-sphere>
+            <a-text value="" color="white" position="0 0.2 0" align="center" visible="false"></a-text>
+        </a-entity>
+
+        <a-entity id="haz2" position="0 4 -2" data-hazard="⚠️ Missing Helmet">
+            <a-sphere radius="0.05" color="yellow" class="hazardPoint"></a-sphere>
+            <a-text value="" color="white" position="0 0.2 0" align="center" visible="false"></a-text>
+        </a-entity>
+
+        <a-entity id="haz3" position="3 3 -2.5" data-hazard="⚠️ Loose Boxes">
+            <a-sphere radius="0.05" color="orange" class="hazardPoint"></a-sphere>
+            <a-text value="" color="white" position="0 0.2 0" align="center" visible="false"></a-text>
+        </a-entity>
+
+        <a-entity id="haz4" position="-2 3.5 -1" data-hazard="⚠️ Trip Hazard">
+            <a-sphere radius="0.05" color="blue" class="hazardPoint"></a-sphere>
+            <a-text value="" color="white" position="0 0.2 0" align="center" visible="false"></a-text>
+        </a-entity>
+
+        <a-camera>
+            <a-cursor fuse="false" raycaster="objects: .hazardPoint" material="color: red; opacity: 0.7"></a-cursor>
+        </a-camera>
+
+        <a-light type="ambient" color="#444"></a-light>
+        <a-light type="point" position="0 3 0" color="#fff" intensity="1.5"></a-light>
+    </a-scene>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let score = 0;
+            const scoreEl = document.getElementById('score');
+            const username = document.getElementById('usernameDisplay').innerText;
+            const detectedHazards = new Set();
+
+            function updateScore() {
+                scoreEl.innerText = score;
+            }
+
+            document.querySelectorAll('.hazardPoint').forEach(point => {
+                const parent = point.parentElement;
+                const text = parent.querySelector('a-text');
+                const hazardName = parent.getAttribute('data-hazard');
+
+                parent.addEventListener('mouseenter', () => {
+                    text.setAttribute('value', hazardName);
+                    text.setAttribute('visible', true);
+
+                    if (!detectedHazards.has(parent.id)) {
+                        detectedHazards.add(parent.id);
+                        score += 10; // Points per hazard
+                        updateScore();
+                    }
+
+                    point.setAttribute('color', 'green');
+                });
+
+                parent.addEventListener('mouseleave', () => {
+                    text.setAttribute('visible', false);
+                });
+            });
+
+            document.getElementById('finishBtn').addEventListener('click', () => {
+                alert(`Training Complete! Final Score: ${score}`);
+            });
+
+            document.getElementById('leaderboardBtn').addEventListener('click', () => {
+                // Pass username and score to Leaderboard360
+                const encodedUsername = encodeURIComponent(username);
+                window.location.href = `/Leaderboard360?username=${encodedUsername}&score=${score}`;
+            });
+        });
+    </script>
+</body>
+</html>

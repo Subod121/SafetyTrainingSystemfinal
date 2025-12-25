@@ -1,0 +1,65 @@
+﻿@page
+@model SafetyTrainingSystem.Pages.Leaderboard360Model
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>360° Training Leaderboard</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #222;
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+
+        table {
+            margin: auto;
+            border-collapse: collapse;
+            width: 50%;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid white;
+        }
+
+        th {
+            background: #555;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #28a745;
+            color: white;
+        }
+
+            button:hover {
+                background: #218838;
+            }
+    </style>
+</head>
+<body>
+    <h1>360° Training Leaderboard</h1>
+    <table>
+        <tr><th>Rank</th><th>Name</th><th>Score</th></tr>
+        @foreach (var entry in Model.Entries.OrderByDescending(e => e.Score))
+        {
+            <tr>
+                <td>@(Model.Entries.IndexOf(entry) + 1)</td>
+                <td>@entry.User</td>
+                <td>@entry.Score</td>
+            </tr>
+        }
+    </table>
+    <button onclick="window.location.href='/ModeSelect'">Back to Mode Select</button>
+</body>
+</html>

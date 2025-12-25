@@ -1,0 +1,59 @@
+﻿@page
+@{
+    Layout = null;
+    var username = Request.Query["username"].ToString();
+    if (string.IsNullOrWhiteSpace(username)) username = "Anonymous User";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>PPE Selection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body {
+            font-family: Arial;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg,#0f2027,#203a43);
+        }
+
+        .box {
+            background: rgba(0,0,0,0.6);
+            padding: 30px;
+            border-radius: 12px;
+            width: 350px;
+            text-align: center;
+            color: white;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background: #28a745;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Hello, @username 👋</h2>
+        <p>Select your PPE:</p>
+        <button onclick="selectPPE('Helmet')">Helmet</button>
+        <button onclick="selectPPE('Harness')">Harness</button>
+        <button onclick="selectPPE('Gloves')">Gloves</button>
+    </div>
+
+    <script>
+        function selectPPE(ppe) {
+            const username = "@username";
+            window.location.href = `/ModeSelect?username=${encodeURIComponent(username)}&ppe=${encodeURIComponent(ppe)}`;
+        }
+    </script>
+</body>
+</html>

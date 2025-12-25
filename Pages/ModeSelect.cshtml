@@ -1,0 +1,147 @@
+﻿@page
+@{
+    Layout = null;
+
+    var username = Request.Query["username"].ToString();
+    var ppe = Request.Query["ppe"].ToString();
+
+    if (string.IsNullOrWhiteSpace(username)) username = "Anonymous User";
+    if (string.IsNullOrWhiteSpace(ppe)) ppe = "None";
+
+    var encodedUsername = Uri.EscapeDataString(username);
+    var encodedPpe = Uri.EscapeDataString(ppe);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Safety Training System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: white;
+        }
+
+        .header {
+            background-color: #fff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .logo-img {
+            height: 100px;
+        }
+
+        .hero {
+            position: relative;
+            height: 100vh;
+            background-image: url('/images/warehouse.jpg');
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+            .hero::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: rgba(0,0,0,0.55);
+            }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .training-btn, .quiz-btn, .leaderboard-btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .training-btn {
+            background-color: #FFD700;
+            color: #000;
+        }
+
+            .training-btn:hover {
+                background-color: #FFC700;
+            }
+
+        .quiz-btn {
+            border: 2px solid white;
+            color: white;
+        }
+
+            .quiz-btn:hover {
+                background: rgba(255,255,255,0.15);
+            }
+
+        .leaderboard-btn {
+            background-color: #28a745;
+            color: white;
+        }
+
+            .leaderboard-btn:hover {
+                background-color: #218838;
+            }
+        @@media (max-width:768px) {
+            .hero-title {
+                font-size: 2.2rem;
+            }
+
+            .buttons-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="/"><img src="~/images/logo.jpg" class="logo-img" alt="Logo" /></a>
+    </div>
+
+    <div class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Safety Training System</h1>
+            <p class="hero-subtitle">Learn, explore, and test your safety knowledge through immersive training and quizzes.</p>
+
+            <div class="buttons-container">
+                <a href="/Training?username=@encodedUsername&ppe=@encodedPpe" class="training-btn">▶ Start 360° Training</a>
+                <a href="/Quiz?username=@encodedUsername&ppe=@encodedPpe" class="quiz-btn">Quiz and Puzzles →</a>
+                <a href="/LeaderboardSelector?username=@encodedUsername&ppe=@encodedPpe" class="leaderboard-btn">
+                    🏆 Leaderboard
+                </a>
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+﻿@page
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Quiz & Puzzle Leaderboard</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #222;
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+
+        table {
+            margin: auto;
+            border-collapse: collapse;
+            width: 60%;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid white;
+        }
+
+        th {
+            background: #555;
+        }
+
+        tr.highlight {
+            background-color: #28a745;
+            color: white;
+            font-weight: bold;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #28a745;
+            color: white;
+        }
+
+            button:hover {
+                background: #218838;
+            }
+    </style>
+</head>
+<body>
+    <h1>Quiz & Puzzle Leaderboard</h1>
+    <table id="leaderboardTable">
+        <tr><th>Rank</th><th>Name</th><th>Score</th></tr>
+    </table>
+
+    <button onclick="window.location.href='/ModeSelect'">Back to Mode Select</button>
+
+    <script>
+        // Get current username from query string
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentUser = urlParams.get('username') || 'Anonymous';
+
+        // Get leaderboard from localStorage
+        const leaderboard = JSON.parse(localStorage.getItem('leaderboardQuiz') || '[]');
+
+        // Sort descending by score
+        leaderboard.sort((a, b) => b.score - a.score);
+
+        const table = document.getElementById('leaderboardTable');
+
+        leaderboard.forEach((entry, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `<td>${index + 1}</td><td>${entry.user}</td><td>${entry.score}</td>`;
+            // Highlight current user
+            if (entry.user === currentUser) {
+                row.classList.add('highlight');
+            }
+            table.appendChild(row);
+        });
+    </script>
+</body>
+</html>

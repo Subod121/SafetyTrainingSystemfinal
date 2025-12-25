@@ -1,0 +1,307 @@
+﻿@page
+@{
+    Layout = null;
+
+    // Get username from query string
+    var username = Request.Query["username"].ToString();
+    if (string.IsNullOrWhiteSpace(username)) username = "Anonymous";
+
+    var ppe = Request.Query["ppe"].ToString();
+    if (string.IsNullOrWhiteSpace(ppe)) ppe = "None";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Safety Simulator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Segoe UI, sans-serif;
+            background: #0d1b2a;
+            color: #e0e1dd;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            text-align: center;
+        }
+
+        .info {
+            text-align: center;
+            color: #fca311;
+            margin-bottom: 15px;
+        }
+
+        .dashboard {
+            display: flex;
+            justify-content: space-around;
+            max-width: 1100px;
+            margin: auto;
+            background: #1b263b;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .value {
+            color: #fca311;
+            font-size: 1.4rem;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: #fca311;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 6px;
+        }
+
+        #puzzle, #quiz {
+            max-width: 900px;
+            margin: 30px auto;
+            background: #1b263b;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .question {
+            margin-bottom: 15px;
+            background: #1b263b;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .quiz-image {
+            width: 280px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .puzzle-container {
+            display: flex;
+            gap: 20px;
+        }
+
+        .puzzle-item, .drop-zone {
+            padding: 12px;
+            border-radius: 8px;
+            background: #415a77;
+            margin: 8px 0;
+            cursor: grab;
+            text-align: center;
+        }
+
+        .drop-zone {
+            border: 2px dashed #778da9;
+            background: #0d1b2a;
+        }
+
+        .correct {
+            background: #2e7d32 !important;
+        }
+
+        .wrong {
+            background: #7d2e2e !important;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🛰️ Safety Simulator</h1>
+    <div class="info">
+        👤 <b id="usernameDisplay">@username</b> | 🦺 PPE: <b>@ppe</b>
+    </div>
+
+    <div class="dashboard">
+        <div>
+            <h3>⏱ Time</h3>
+            <div class="value" id="timeLeft">03:00</div>
+        </div>
+        <div>
+            <h3>🏆 Total Score</h3>
+            <div class="value" id="totalScore">0</div>
+        </div>
+    </div>
+
+    <div style="text-align:center;margin-top:15px">
+        <button class="btn" id="startBtn">Start</button>
+        <button class="btn" id="pauseBtn" disabled>Pause</button>
+    </div>
+
+    <!-- PUZZLE SECTION -->
+    <div id="puzzle">
+        <h2>🧩 Hazard Matching Puzzle</h2>
+        <div class="puzzle-container">
+            <div>
+                <div class="puzzle-item" draggable="true" data-match="edge">Open Platform Edge</div>
+                <div class="puzzle-item" draggable="true" data-match="vehicle">Under Raised Vehicle</div>
+                <div class="puzzle-item" draggable="true" data-match="conveyor">MEWP Near Conveyor</div>
+            </div>
+            <div>
+                <div class="drop-zone" data-accept="edge">Install Guardrails</div>
+                <div class="drop-zone" data-accept="vehicle">Use Vehicle Locks</div>
+                <div class="drop-zone" data-accept="conveyor">Isolate Conveyor & Exclusion Zone</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAFETY QUIZ SECTION -->
+    <div id="quiz">
+        <h2>🧠 Safety Quiz</h2>
+
+        <div class="question" data-correct="Wear safety harness">
+            <p>1. What should you wear when using a Scissor Lift?</p>
+            <label><input type="radio" name="q1" value="Wear safety harness"> Wear safety harness</label><br>
+            <label><input type="radio" name="q1" value="No PPE"> No PPE</label>
+        </div>
+
+        <div class="question" data-correct="Only trained workers">
+            <p>2. Who is allowed to operate a MEWP?</p>
+            <label><input type="radio" name="q2" value="Anyone"> Anyone</label><br>
+            <label><input type="radio" name="q2" value="Only trained workers"> Only trained workers</label>
+        </div>
+
+        <div class="question" data-correct="Blocked exit">
+            <p>3. Identify the hazard:</p>
+            <img src="/images/blocked fire exit.jpg" class="quiz-image"><br>
+            <label><input type="radio" name="q3" value="Blocked exit"> Blocked exit</label><br>
+            <label><input type="radio" name="q3" value="Clear exit"> Clear exit</label>
+        </div>
+
+        <div class="question" data-correct="Switch off system first">
+            <p>4. Before repairing machinery, what must be done?</p>
+            <label><input type="radio" name="q4" value="Switch off system first"> Switch off system first</label><br>
+            <label><input type="radio" name="q4" value="Repair while running"> Repair while running</label>
+        </div>
+
+        <div class="question" data-correct="Unsafe ladder angle">
+            <p>5. What is unsafe in this image?</p>
+            <img src="/images/images.jpg" class="quiz-image"><br>
+            <label><input type="radio" name="q5" value="Unsafe ladder angle"> Unsafe ladder angle</label><br>
+            <label><input type="radio" name="q5" value="Correct ladder"> Correct ladder</label>
+        </div>
+
+        <div class="question" data-correct="Stay inside the platform">
+            <p>6. What should you do in an order-picking truck?</p>
+            <label><input type="radio" name="q6" value="Stay inside the platform"> Stay inside the platform</label><br>
+            <label><input type="radio" name="q6" value="Climb outside"> Climb outside</label>
+        </div>
+
+        <div style="text-align:center;margin-top:20px">
+            <button class="btn" id="submitBtn" disabled>Submit All</button>
+        </div>
+    </div>
+
+    <script>
+        // TIMER
+        let seconds = 180, timer, started=false, paused=false;
+        const timeLeft = document.getElementById("timeLeft");
+        const startBtn = document.getElementById("startBtn");
+        const pauseBtn = document.getElementById("pauseBtn");
+        const submitBtn = document.getElementById("submitBtn");
+
+        function updateTime(){
+            timeLeft.textContent =
+                String(Math.floor(seconds/60)).padStart(2,'0')+":"+String(seconds%60).padStart(2,'0');
+        }
+
+        startBtn.onclick = ()=>{
+            if(started) return;
+            started=true;
+            timer=setInterval(()=>{
+                if(!paused){
+                    seconds--;
+                    updateTime();
+                    if(seconds<=0) finishAssessment();
+                }
+            },1000);
+            pauseBtn.disabled=false;
+            enablePuzzle();
+        };
+
+        pauseBtn.onclick = ()=>{
+            paused = !paused;
+            pauseBtn.textContent = paused ? "Resume" : "Pause";
+        };
+
+        // PUZZLE LOGIC
+        let dragged=null, puzzleCompleted=false, puzzleScore=0;
+        const puzzleItems = document.querySelectorAll(".puzzle-item");
+        const dropZones = document.querySelectorAll(".drop-zone");
+
+        function enablePuzzle(){
+            puzzleItems.forEach(i=>i.setAttribute("draggable",true));
+            dropZones.forEach(z=>{
+                z.addEventListener("dragover", e=>e.preventDefault());
+                z.addEventListener("drop", handleDrop);
+            });
+        }
+
+        function handleDrop(e){
+            if(!dragged) return;
+            if(dragged.dataset.match===this.dataset.accept){
+                this.classList.add("correct");
+                this.textContent = dragged.textContent+" ✔";
+                dragged.style.display="none";
+                puzzleScore += 5; // puzzle points
+                document.getElementById("totalScore").textContent = puzzleScore;
+            } else {
+                this.classList.add("wrong");
+                setTimeout(()=>this.classList.remove("wrong"),800);
+            }
+            dragged = null;
+            checkPuzzleCompletion();
+        }
+
+        puzzleItems.forEach(i=>{ i.addEventListener("dragstart", ()=> dragged=i); });
+
+        function checkPuzzleCompletion(){
+            if([...puzzleItems].every(i=>i.style.display==="none")){
+                puzzleCompleted = true;
+                enableQuiz();
+            }
+        }
+
+        // QUIZ LOGIC
+        const questions = document.querySelectorAll("#quiz .question");
+        function enableQuiz(){
+            questions.forEach(q=>q.style.display="block");
+            submitBtn.disabled=false;
+        }
+
+        // FINISH ASSESSMENT
+        submitBtn.onclick = finishAssessment;
+
+        function finishAssessment(){
+            clearInterval(timer);
+
+            // Each question worth 10 points
+            let quizScore=0;
+            questions.forEach(q=>{
+                const correct = q.dataset.correct;
+                const sel = q.querySelector("input:checked");
+                if(sel && sel.value === correct) quizScore += 10;
+            });
+
+            let totalScore = puzzleScore + quizScore;
+
+            // Show popup with total score
+            if(confirm(`✅ Puzzle Score: ${puzzleScore}\n🎯 Quiz Score: ${quizScore}\n\nTotal Score: ${totalScore}\n\nClick OK to go to the leaderboard.`)){
+                // Save to leaderboard
+                const username = document.getElementById("usernameDisplay").innerText;
+                let lb = JSON.parse(localStorage.getItem("leaderboardQuiz") || "[]");
+                lb.push({ user: username, score: totalScore });
+                localStorage.setItem("leaderboardQuiz", JSON.stringify(lb));
+
+                // Redirect
+                window.location.href = `/LeaderboardQuiz?username=${encodeURIComponent(username)}`;
+
+            }
+        }
+    </script>
+
+
+</body>
+</html>

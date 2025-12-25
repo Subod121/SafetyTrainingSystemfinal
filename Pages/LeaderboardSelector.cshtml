@@ -1,0 +1,48 @@
+﻿@page
+@{
+    Layout = null;
+    var username = Request.Query["username"].ToString();
+    var ppe = Request.Query["ppe"].ToString();
+    if (string.IsNullOrWhiteSpace(username)) username = "Anonymous User";
+    if (string.IsNullOrWhiteSpace(ppe)) ppe = "None";
+    var encodedUsername = Uri.EscapeDataString(username);
+    var encodedPpe = Uri.EscapeDataString(ppe);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Leaderboard Selector</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #222;
+            color: #fff;
+            text-align: center;
+            padding: 50px;
+        }
+
+        a {
+            display: block;
+            padding: 20px;
+            margin: 15px auto;
+            width: 250px;
+            background: #28a745;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+            a:hover {
+                background: #218838;
+            }
+    </style>
+</head>
+<body>
+    <h1>Choose Leaderboard</h1>
+    <a href="/Leaderboard360?username=@encodedUsername&ppe=@encodedPpe">360° Training Leaderboard</a>
+    <a href="/LeaderboardQuiz?username=@encodedUsername&ppe=@encodedPpe">Quiz & Puzzle Leaderboard</a>
+</body>
+</html>
